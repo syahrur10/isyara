@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+  <meta name="theme-color" content="#1e5cff" />
+  <title>ISYARA – Penerjemah Bahasa Isyarat</title>
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" type="image/png" href="/favicon.png" />
+  <link rel="apple-touch-icon" href="/icon-512.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <img class="logo" src="/mark-square.png" alt="Logo ISYARA" />
+      <div><h1>ISYARA</h1><p>Penerjemah bahasa isyarat ke teks dan suara</p></div>
+    </div>
+    <div class="head-r">
+      <div id="status" class="pill">Memuat model…</div>
+      <button id="openGuide"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 21.5V5.5M9 8h7"/></svg> Panduan</button>
+      <button id="openSet" aria-label="Pengaturan"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button>
+    </div>
+  </header>
+
+  <main>
+    <section class="card cam-card">
+      <div class="cam">
+        <video id="video" playsinline muted></video>
+        <canvas id="canvas"></canvas>
+        <button id="camToggle" class="cam-btn" type="button" aria-label="Matikan kamera"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="12" height="12" rx="2.5"/><path d="M15 10.5l5-3v9l-5-3M3 3l18 18"/></svg><span id="camToggleTxt">Matikan</span></button>
+        <button id="flip" class="flip" aria-label="Balik kamera"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 8a8 8 0 0 0-14-2M4 4v4h4M4 16a8 8 0 0 0 14 2M20 20v-4h-4"/></svg></button>
+        <div id="start" class="start">
+          <div class="ring"><img src="/mark-square.png" alt="" /></div>
+          <p id="startMsg">Model sedang dimuat…</p>
+          <button id="startBtn" class="primary" disabled>Mulai kamera</button>
+        </div>
+        <div class="detect">
+          <small>Terdeteksi</small>
+          <span id="word">–</span>
+          <div class="bar"><i id="progress"></i></div>
+        </div>
+      </div>
+      <p class="tip" id="tip">Tahan gerakan selama 1 detik agar kata masuk ke kalimat.</p>
+    </section>
+
+    <section class="side">
+      <div class="card sentence-card">
+        <div class="card-h"><h2>Kalimat</h2><span id="wordCount" class="badge">0 kata</span></div>
+        <div id="sentence" class="sentence empty" aria-live="polite"></div>
+        <button id="speak" class="primary speak-btn" type="button"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span>Ucapkan</span></button>
+        <div class="tools" role="group" aria-label="Alat kalimat">
+          <button id="copy" class="tool" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6.5A2.5 2.5 0 0 1 7.5 4H15"/></svg><span>Salin</span></button>
+          <button id="undo" class="tool" type="button" title="Hapus kata terakhir"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5h10a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H9l-6-7z"/><path d="M12 9.5l5 5M17 9.5l-5 5"/></svg><span>Hapus kata</span></button>
+          <button id="clear" class="tool danger" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg><span>Kosongkan</span></button>
+        </div>
+        <label class="switch"><input type="checkbox" id="autoSpeak" checked /><span class="track" aria-hidden="true"></span><span class="sw-txt">Ucapkan tiap kata otomatis</span></label>
+      </div>
+
+      <div class="card">
+        <h2>Daftar gerakan <span id="count" class="badge"></span></h2>
+        <input id="search" type="search" placeholder="Cari kata atau jari…" aria-label="Cari gerakan" />
+        <ul id="guide"></ul>
+        <button id="guideMore" class="more" type="button" aria-expanded="false" aria-controls="guide"><span id="guideMoreTxt">Lihat semua</span><svg class="ico chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+      </div>
+    </section>
+  </main>
+  <footer>ISYARA · gerakan dibaca di perangkat Anda, video tidak dikirim ke mana pun.</footer>
+
+  <dialog id="guideDlg">
+    <div class="dlg-h"><h2>Panduan ISYARA</h2><button class="x" data-close aria-label="Tutup"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <ol class="steps">
+      <li><b>Mulai kamera.</b> Tekan <em>Mulai kamera</em> lalu pilih <em>Izinkan</em>. Perlu internet saat pertama memuat model.</li>
+      <li><b>Atur posisi.</b> Duduk di tempat terang, tangan terlihat penuh di kamera, jarak sekitar 40–60 cm. Satu tangan saja.</li>
+      <li><b>Bentuk gerakan.</b> Lihat <em>Daftar gerakan</em>: tiap kata = pola jari (mana yang lurus) + arah telapak (atas, samping, bawah).</li>
+      <li><b>Tahan 1 detik.</b> Bar di bawah kamera penuh = kata masuk ke kalimat. Turunkan tangan sebentar untuk mengulang kata yang sama.</li>
+      <li><b>Susun kalimat.</b> Rangkai beberapa kata (contoh: Saya <em>dan</em> kamu), lalu tekan <em>Ucapkan</em> agar dibacakan.</li>
+    </ol>
+    <h3>Membaca arah tangan</h3>
+    <p class="note"><b>Atas</b> = ujung jari ke atas. <b>Samping</b> = ujung jari ke kiri/kanan. <b>Bawah</b> = ujung jari ke bawah. Jari “lurus” = terbuka penuh; “tertekuk” = menggenggam.</p>
+    <h3>Tips</h3>
+    <ul class="note">
+      <li>Kata “?” berarti tangan terdeteksi tapi pola belum cocok. Luruskan atau tekuk jari lebih tegas.</li>
+      <li>Latar polos dan cahaya dari depan membuat deteksi lebih stabil.</li>
+      <li>Sesuaikan lama menahan di menu Pengaturan (ikon penggeser di kanan atas) bila terlalu cepat/lambat.</li>
+    </ul>
+    <h3>Masalah umum</h3>
+    <ul class="note">
+      <li><b>Kamera tidak muncul:</b> di Android, buka Pengaturan HP › Aplikasi › ISYARA › Izin › Kamera. Di browser: izinkan kamera di ikon gembok browser, lalu muat ulang. Pastikan tidak dipakai aplikasi lain.</li>
+      <li><b>Tidak ada suara:</b> cek volume dan pastikan browser punya suara bahasa Indonesia.</li>
+      <li><b>Gagal memuat model:</b> periksa koneksi internet.</li>
+    </ul>
+    <button class="primary" data-close>Mengerti, mulai</button>
+  </dialog>
+
+  <dialog id="setDlg">
+    <div class="dlg-h"><h2>Pengaturan</h2><button class="x" data-close aria-label="Tutup"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <label class="row">Lama menahan: <b id="holdV"></b> detik<input type="range" id="hold" min="0.5" max="2.5" step="0.1" /></label>
+    <label class="row">Kecepatan suara: <b id="rateV"></b>×<input type="range" id="rate" min="0.6" max="1.4" step="0.1" /></label>
+    <label class="toggle"><input type="checkbox" id="mirror" /> Cerminkan kamera</label>
+    <label class="toggle"><input type="checkbox" id="skeleton" /> Tampilkan garis tangan</label>
+    <button class="primary" data-close>Selesai</button>
+  </dialog>
+  <div id="toast" role="status"></div>
+</body>
+<script type="module" src="/src/main.js"></script>
+</html>
